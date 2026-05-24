@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ECOWAS Economic Dashboard — Axel Dev Portal</title>
+<meta name="description" content="Interactive dashboard for ECOWAS economic indicators across 15 member states.">
+<meta name="theme-color" content="#0b0f19">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root {
+  --bg-body: #0b0f19;
+  --bg-card: rgba(255,255,255,.035);
+  --bg-card-hover: rgba(255,255,255,.06);
+  --bg-elevated: rgba(255,255,255,.05);
+  --border-card: rgba(255,255,255,.07);
+  --border-card-hover: rgba(245,158,11,.35);
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --text-dim: #475569;
+  --accent: #f59e0b;
+  --accent-dim: rgba(245,158,11,.15);
+  --green: #4ade80;
+  --green-dim: rgba(74,222,128,.12);
+  --red: #f87171;
+  --red-dim: rgba(248,113,113,.12);
+  --amber: #fbbf24;
+  --blue: #60a5fa;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --font-sans: -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen,Ubuntu,Cantarell,Fira Sans,Droid Sans,Helvetica Neue,sans-serif;
+  --font-mono: SF Mono,Fira Code,ui-monospace,monospace;
+  --ease-out: cubic-bezier(.16,1,.3,1);
+  --duration-fast: 200ms;
+  --duration-med: 350ms;
+  --duration-slow: 500ms;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg-body);color:var(--text-primary);font-family:var(--font-sans);line-height:1.6;min-height:100vh;overflow-x:hidden;font-size:15px}
+a{color:var(--accent)}
+a:focus-visible,:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+::selection{background:rgba(245,158,11,.3);color:#fff}
+.container{max-width:1280px;margin:0 auto;padding:20px 24px 40px}
+@media(max-width:640px){.container{padding:16px 14px 32px}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulseRing{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.05);opacity:.4}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.anim-fade{animation:fadeIn var(--duration-med) var(--ease-out) both}
+.anim-fade-up{animation:fadeInUp var(--duration-slow) var(--ease-out) both}
+.anim-scale{animation:scaleIn var(--duration-med) var(--ease-out) both}
+.anim-stagger>*:nth-child(1){animation:fadeIn var(--duration-med) var(--ease-out) both;animation-delay:20ms}
+.anim-stagger>*:nth-child(2){animation:fadeIn var(--duration-med) var(--ease-out) both;animation-delay:60ms}
+.anim-stagger>*:nth-child(3){animation:fadeIn var(--duration-med) var(--ease-out) both;animation-delay:100ms}
+.anim-stagger>*:nth-child(4){animation:fadeIn var(--duration-med) var(--ease-out) both;animation-delay:140ms}
+.anim-stagger>*:nth-child(5){animation:fadeIn var(--duration-med) var(--ease-out) both;animation-delay:180ms}
+.anim-stagger>*:nth-child(6){animation:fadeIn var(--duration-med) var(--ease-out) both;animation-delay:220ms}
+.anim-stagger>*:nth-child(7){animation:fadeIn var(--duration-med) var(--ease-out) both;animation-delay:260ms}
+.anim-stagger>*:nth-child(8){animation:fadeIn var(--duration-med) var(--ease-out) both;animation-delay:300ms}
+.anim-stagger>*:nth-child(9){animation:fadeIn var(--duration-med) var(--ease-out) both;animation-delay:340ms}
+.anim-stagger>*:nth-child(10){animation:fadeIn var(--duration-med) var(--ease-out) both;animation-delay:380ms}
+.anim-stagger>*:nth-child(11){animation:fadeIn var(--duration-med) var(--ease-out) both;animation-delay:420ms}
+.anim-stagger>*:nth-child(12){animation:fadeIn var(--duration-med) var(--ease-out) both;animation-delay:460ms}
+.anim-stagger>*:nth-child(13){animation:fadeIn var(--duration-med) var(--ease-out) both;animation-delay:500ms}
+.anim-stagger>*:nth-child(14){animation:fadeIn var(--duration-med) var(--ease-out) both;animation-delay:540ms}
+.anim-stagger>*:nth-child(15){animation:fadeIn var(--duration-med) var(--ease-out) both;animation-delay:580ms}
+.anim-stagger>*:nth-child(16){animation:fadeIn var(--duration-med) var(--ease-out) both;animation-delay:620ms}
+.anim-stagger>*:nth-child(17){animation:fadeIn var(--duration-med) var(--ease-out) both;animation-delay:660ms}
+.anim-stagger>*:nth-child(18){animation:fadeIn var(--duration-med) var(--ease-out) both;animation-delay:700ms}
+.anim-stagger>*:nth-child(19){animation:fadeIn var(--duration-med) var(--ease-out) both;animation-delay:740ms}
+.anim-stagger>*:nth-child(20){animation:fadeIn var(--duration-med) var(--ease-out) both;animation-delay:780ms}
+.anim-stagger>*:nth-child(21){animation:fadeIn var(--duration-med) var(--ease-out) both;animation-delay:820ms}
+.anim-stagger>*:nth-child(22){animation:fadeIn var(--duration-med) var(--ease-out) both;animation-delay:860ms}
+.anim-stagger>*:nth-child(23){animation:fadeIn var(--duration-med) var(--ease-out) both;animation-delay:900ms}
+.anim-stagger>*:nth-child(24){animation:fadeIn var(--duration-med) var(--ease-out) both;animation-delay:940ms}
+.anim-stagger>*:nth-child(25){animation:fadeIn var(--duration-med) var(--ease-out) both;animation-delay:980ms}
+.anim-stagger>*:nth-child(26){animation:fadeIn var(--duration-med) var(--ease-out) both;animation-delay:1020ms}
+.anim-stagger>*:nth-child(27){animation:fadeIn var(--duration-med) var(--ease-out) both;animation-delay:1060ms}
+.anim-stagger>*:nth-child(28){animation:fadeIn var(--duration-med) var(--ease-out) both;animation-delay:1100ms}
+.anim-stagger>*:nth-child(29){animation:fadeIn var(--duration-med) var(--ease-out) both;animation-delay:1140ms}
+.anim-stagger>*:nth-child(30){animation:fadeIn var(--duration-med) var(--ease-out) both;animation-delay:1180ms}
+
+.loading-screen{display:flex;align-items:center;justify-content:center;min-height:60vh;flex-direction:column;gap:20px}
+.loading-ring{width:40px;height:40px;border:3px solid var(--accent-dim);border-top-color:var(--accent);border-radius:50%}
+.loading-ring.pulsing{animation:spin .7s linear infinite,pulseRing 2s var(--ease-out) infinite}
+.loading-screen p{color:var(--text-secondary);font-size:14px;animation:pulseRing 2s var(--ease-out) infinite}
+.loading-progress{width:240px;height:4px;background:var(--border-card);border-radius:4px;overflow:hidden}
+.loading-progress-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--blue));border-radius:4px;transition:width .3s var(--ease-out)}
+.skeleton{background:linear-gradient(90deg,var(--bg-card) 25%,var(--bg-elevated) 50%,var(--bg-card) 75%);background-size:200% 100%;animation:shimmer 1.5s ease-in-out infinite;border-radius:var(--radius-sm);pointer-events:none}
+.header{padding:28px 0 20px;position:relative}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 12px;background:var(--accent-dim);border:1px solid rgba(245,158,11,.25);border-radius:100px;color:var(--accent);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px;white-space:nowrap}
+.header h1{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.2;background:linear-gradient(135deg,var(--text-primary) 40%,var(--text-secondary) 90%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.header .subtitle{color:var(--text-muted);font-size:14px;margin-top:6px}
+@media(max-width:640px){.header{padding:20px 0 14px}.header h1{font-size:24px}.badge{font-size:10px;padding:4px 10px}}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:20px 0}
+@media(max-width:480px){.stats-grid{grid-template-columns:repeat(2,1fr);gap:8px}}
+.stat-card{padding:18px 20px;background:var(--bg-card);border:1px solid var(--border-card);border-radius:var(--radius-md)}
+.stat-card .label{font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em}
+.stat-card .value{font-size:26px;font-weight:700;margin-top:4px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat-card .sub{font-size:12px;margin-top:3px;color:var(--text-dim)}
+.section-title{font-size:15px;font-weight:700;margin:36px 0 16px;display:flex;align-items:center;gap:10px;color:var(--text-secondary)}
+.section-title .count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;background:var(--accent-dim);color:var(--accent);font-size:11px;font-weight:700;border-radius:10px}
+.country-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:16px 0}
+@media(max-width:640px){.country-grid{grid-template-columns:repeat(2,1fr);gap:8px}}
+@media(max-width:400px){.country-grid{grid-template-columns:1fr}}
+.country-card{padding:18px;background:var(--bg-card);border:1px solid var(--border-card);border-radius:var(--radius-md);cursor:pointer;transition:all var(--duration-fast) var(--ease-out);position:relative;overflow:hidden}
+.country-card:hover,.country-card:focus-visible{border-color:var(--border-card-hover);background:var(--bg-card-hover);transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.country-card:active{transform:translateY(0)}
+.country-card .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px}
+.country-card .card-left{display:flex;align-items:center;gap:10px}
+.country-card .flag{font-size:26px;line-height:1;flex-shrink:0}
+.country-card .country-name{font-size:14px;font-weight:600}
+.country-card .country-sub{font-size:11px;color:var(--text-dim)}
+.country-card .gdp-badge{font-size:11px;font-weight:600;color:var(--accent);background:var(--accent-dim);padding:2px 8px;border-radius:100px;white-space:nowrap}
+.country-card .metrics{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:2px}
+.country-card .metric{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-top:1px solid rgba(255,255,255,.04);font-size:12px;color:var(--text-muted)}
+.country-card .metric .val{font-weight:600;font-variant-numeric:tabular-nums}
+.country-card .sparkline-wrap{margin-top:8px;height:28px;border-radius:4px;overflow:hidden}
+.country-card .sparkline-wrap canvas{width:100%;height:100%;display:block}
+.country-card .trend-indicator{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600}
+.country-card .trend-up{color:var(--green)}
+.country-card .trend-down{color:var(--red)}
+.country-card .trend-flat{color:var(--text-muted)}
+.chart-section{margin:20px 0}
+.chart-container{background:var(--bg-card);border:1px solid var(--border-card);border-radius:var(--radius-lg);padding:20px 20px 16px;overflow:hidden}
+.chart-container .chart-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.chart-container .chart-header h3{font-size:13px;font-weight:600;color:var(--text-secondary);display:flex;align-items:center;gap:8px}
+.chart-container canvas{width:100% !important;height:auto !important;display:block;border-radius:4px}
+.chart-container .chart-legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border-card)}
+.chart-container .legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted)}
+.chart-container .legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.chart-note{font-size:10px;color:var(--text-dim);margin-top:6px;font-style:italic}
+.range-selector{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.range-selector label{font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.range-selector select{-webkit-appearance:none;-moz-appearance:none;appearance:none;background:var(--bg-elevated);color:var(--text-primary);border:1px solid var(--border-card);border-radius:var(--radius-sm);padding:4px 28px 4px 10px;font-size:12px;font-family:var(--font-sans);cursor:pointer;transition:border-color var(--duration-fast);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='%2394a3b8'%3E%3Cpath d='M0 0l5 6 5-6z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center}
+.range-selector select:hover{border-color:var(--accent)}
+.range-selector select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.schema-section{margin:36px 0 0}
+.schema-container{background:var(--bg-card);border:1px solid var(--border-card);border-radius:var(--radius-lg);padding:20px;overflow:hidden}
+.schema-container h3{font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.schema-container .schema-sub{font-size:12px;color:var(--text-dim);margin-bottom:14px;line-height:1.5}
+.schema-table{width:100%;border-collapse:collapse;font-size:12px}
+.schema-table th{text-align:left;padding:8px 12px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;font-size:10px;border-bottom:1px solid var(--border-card)}
+.schema-table td{padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.03);color:var(--text-secondary);font-family:var(--font-mono);font-size:11px;word-break:break-all}
+.schema-table tr:last-child td{border-bottom:none}
+.schema-table tr:hover td{background:var(--bg-elevated)}
+@media(max-width:640px){.schema-table{font-size:10px}.schema-table th,.schema-table td{padding:6px 8px}.schema-container{padding:14px}}
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:900;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-content{background:var(--bg-body);border:1px solid var(--border-card);border-radius:var(--radius-xl);padding:28px 32px;max-width:600px;width:100%;max-height:85vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-header h2{font-size:20px;font-weight:700;display:flex;align-items:center;gap:12px}
+.modal-close{background:none;border:none;color:var(--text-muted);font-size:24px;cursor:pointer;padding:4px;line-height:1;transition:color var(--duration-fast)}
+.modal-close:hover{color:var(--text-primary)}
+.modal-body .modal-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.modal-body .modal-metric{background:var(--bg-card);border:1px solid var(--border-card);border-radius:var(--radius-sm);padding:12px 14px}
+.modal-body .modal-metric .lbl{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.modal-body .modal-metric .vl{font-size:18px;font-weight:700;margin-top:2px}
+.modal-body .modal-trend-chart{margin-top:12px;height:200px}
+@media(max-width:640px){.modal-content{padding:20px}.modal-body .modal-metrics{grid-template-columns:1fr 1fr;gap:8px}}
+.error-state{display:flex;align-items:center;justify-content:center;min-height:50vh;flex-direction:column;gap:12px;text-align:center;padding:20px}
+.error-state .error-icon{font-size:48px;margin-bottom:4px}
+.error-state h2{font-size:20px;font-weight:600}
+.error-state p{color:var(--text-muted);font-size:14px;max-width:400px}
+.error-state .error-detail{color:var(--text-dim);font-size:12px;font-family:var(--font-mono);background:var(--bg-card);padding:8px 14px;border-radius:var(--radius-sm);margin-top:4px;overflow-wrap:break-word}
+.error-state .retry-btn{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:8px 20px;background:var(--accent-dim);color:var(--accent);border:1px solid rgba(245,158,11,.3);border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;transition:all var(--duration-fast);font-family:var(--font-sans)}
+.error-state .retry-btn:hover{background:rgba(245,158,11,.2);border-color:var(--accent);transform:translateY(-1px)}
+.empty-state{padding:40px 20px;text-align:center}
+.empty-state .empty-icon{font-size:40px;margin-bottom:10px;opacity:.5}
+.empty-state h3{font-size:16px;font-weight:600;color:var(--text-secondary);margin-bottom:6px}
+.empty-state p{color:var(--text-dim);font-size:13px}
+.toast-container{position:fixed;bottom:20px;right:20px;z-index:1000;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{padding:10px 16px;background:var(--bg-elevated);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--border-card);border-radius:var(--radius-sm);font-size:13px;color:var(--text-secondary);pointer-events:auto;animation:slideDown var(--duration-fast) var(--ease-out) both;max-width:340px;box-shadow:0 4px 20px rgba(0,0,0,.4)}
+@media(max-width:640px){.toast-container{right:12px;bottom:12px;left:12px}.toast{max-width:100%}}
+footer{padding:28px 0 12px;text-align:center;border-top:1px solid var(--border-card);margin-top:48px}
+footer .footer-links{display:flex;justify-content:center;gap:20px;margin-bottom:8px;flex-wrap:wrap}
+footer .footer-links a{font-size:12px;color:var(--text-dim);transition:color var(--duration-fast)}
+footer .footer-links a:hover{color:var(--text-secondary)}
+footer p{color:var(--text-dim);font-size:11px;line-height:1.5}
+footer .version{font-family:var(--font-mono);font-size:10px;color:var(--text-dim);margin-top:4px}
+.green{color:var(--green)}.red{color:var(--red)}.amber{color:var(--amber)}.blue{color:var(--blue)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media print{body{background:#fff;color:#111}.stat-card,.country-card,.chart-container{background:#f5f5f5;border-color:#ddd}.header h1{background:none;color:#111;-webkit-text-fill-color:#111}}
+.beta-badge{position:absolute;top:12px;right:16px;display:inline-flex;align-items:center;gap:5px;background:linear-gradient(135deg,#d4a84b,#c4952e);color:#1a1a2e;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.5px;box-shadow:0 2px 6px rgba(0,0,0,.25);z-index:200;cursor:default;transition:transform .2s ease}.beta-badge:hover{transform:scale(1.08)}.beta-badge i{font-size:10px}.beta-badge .version{font-weight:400;opacity:.7;margin-left:2px}
+</style>
+</head>
+<body>
+<div class="container" id="app">
+  <div class="loading-screen" id="loading" role="alert" aria-live="polite">
+    <div class="loading-ring pulsing" aria-hidden="true"></div>
+    <p>Loading ECOWAS economic data&hellip;</p>
+    <div class="loading-progress" aria-hidden="true">
+      <div class="loading-progress-bar" id="loadProgress"></div>
+    </div>
+  </div>
+  <div id="content" style="display:none" role="main" aria-label="ECOWAS Economic Dashboard"></div>
+  <div class="modal-overlay" id="modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-content" id="modalContent"></div>
+  </div>
+  <div class="toast-container" id="toasts" aria-live="polite" aria-atomic="true"></div>
+</div>
+<script>
+(function(){
+'use strict';
+let C={
+  apiBase:'/api/data/economic',
+  defaultYearFrom:2018,defaultYearTo:2024,
+  fetchRetries:2,fetchRetryDelay:1500,
+  toastDuration:4000,storedKey:'ecowas_dashboard_year_range'
+};
+let COLORS=[
+  '#f59e0b','#60a5fa','#4ade80','#f87171','#a78bfa',
+  '#34d399','#f472b6','#fb923c','#22d3ee','#e879f9',
+  '#2dd4bf','#fbbf24','#818cf8','#6ee7b7','#fca5a5'
+];
+let FLAGS={
+  Benin:'BJ','Burkina Faso':'BF','Cabo Verde':'CV',
+  "Cote d'Ivoire":'CI','Cote d Ivoire':'CI',
+  Gambia:'GM',Ghana:'GH',Guinea:'GN',
+  'Guinea-Bissau':'GW',Liberia:'LR',Mali:'ML',
+  Niger:'NE',Nigeria:'NG',Senegal:'SN','Sierra Leone':'SL',Togo:'TG'
+};
+
+function flag(c){let f=FLAGS[c];if(!f)return'\uD83C\uDFF3';return String.fromCodePoint(...[...f].map(function(x){return 0x1F1E6+x.charCodeAt(0)-65;}));}
+
+function fmtNum(n){if(n==null||isNaN(n))return'\u2014';n=Number(n);if(Math.abs(n)>=1e9)return(n/1e9).toFixed(1)+'B';if(Math.abs(n)>=1e6)return(n/1e6).toFixed(1)+'M';if(Math.abs(n)>=1e3)return(n/1e3).toFixed(1)+'K';return n.toFixed(1);}
+
+function fmtCurr(v){if(v==null||isNaN(v))return'\u2014';v=Number(v);if(Math.abs(v)>=1e9)return'$'+(v/1e9).toFixed(1)+'B';if(Math.abs(v)>=1e6)return'$'+(v/1e6).toFixed(1)+'M';if(Math.abs(v)>=1e3)return'$'+(v/1e3).toFixed(1)+'K';return'$'+v.toFixed(0);}
+
+function latest(items,ind){if(!items||!items.length)return null;let f=items.filter(function(i){return i.indicator_name===ind&&i.value!=null;});if(!f.length)return null;f.sort(function(a,b){return b.year-a.year;});return f[0];}
+
+function series(items,ind){if(!items||!items.length)return[];return items.filter(function(i){return i.indicator_name===ind&&i.value!=null;}).sort(function(a,b){return a.year-b.year;}).map(function(i){return{year:i.year,value:Number(i.value)};});}
+
+function trend(values){if(!values||values.length<2)return{dir:'flat',pct:0};let f=values[0],l=values[values.length-1];if(f===0)return{dir:'flat',pct:0};let p=((l-f)/Math.abs(f))*100;if(p>2)return{dir:'up',pct:p};if(p<-2)return{dir:'down',pct:p};return{dir:'flat',pct:0};}
+
+function $(s,c){return(c||document).querySelector(s);}
+
+function toast(m){let t=$('#toasts');if(!t)return;let e=document.createElement('div');e.className='toast';e.textContent=m;t.appendChild(e);setTimeout(function(){e.style.opacity='0';e.style.transform='translateY(8px)';e.style.transition='all .3s ease';setTimeout(function(){e.remove();},300);},C.toastDuration);}
+
+async function fetchR(url,r){if(r===undefined)r=C.fetchRetries;for(let a=0;a<=r;a++){try{let res=await fetch(url);if(!res.ok)throw new Error('HTTP '+res.status);return await res.json();}catch(e){if(a<r){toast('Retrying... ('+(a+1)+'/'+r+')');await new Promise(function(rr){setTimeout(rr,C.fetchRetryDelay);});}else throw e;}}}
+
+function loadYR(){try{let s=localStorage.getItem(C.storedKey);if(s)return JSON.parse(s);}catch(e){}return{from:C.defaultYearFrom,to:C.defaultYearTo};}
+function saveYR(f,t){try{localStorage.setItem(C.storedKey,JSON.stringify({from:f,to:t}));}catch(e){}}
+
+function progress(p){let b=$('#loadProgress');if(b)b.style.width=Math.min(p,100)+'%';}
+
+function sparkline(canvas,vals,color){
+  if(!canvas||!vals||vals.length<2)return;
+  let w=canvas.parentElement.clientWidth||200,h=28,dpr=2;
+  canvas.width=w*dpr;canvas.height=h*dpr;
+  let ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
+  let min=Math.min(...vals),max=Math.max(...vals),range=max-min||1;
+  let p=2,cw=w-p*2,ch=h-p*2,steps=vals.length-1;
+  ctx.beginPath();ctx.moveTo(p,p+ch);
+  vals.forEach(function(v,i){ctx.lineTo(p+(i/steps)*cw,p+ch-((v-min)/range)*ch);});
+  ctx.lineTo(p+cw,p+ch);ctx.closePath();
+  ctx.fillStyle=color+'30';ctx.fill();
+  ctx.beginPath();
+  vals.forEach(function(v,i){let x=p+(i/steps)*cw,y=p+ch-((v-min)/range)*ch;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});
+  ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.stroke();
+}
+
+function barChart(cid,counties,allData,indicator,formatter,yr){
+  let c=$('#'+cid);if(!c)return;
+  let pw=c.parentElement.clientWidth-40;if(pw<=0)pw=600;
+  let dpr=2,ch=320;c.width=pw*dpr;c.height=ch*dpr;
+  let ctx=c.getContext('2d');ctx.scale(dpr,dpr);
+  let cw=pw,bot=40,top=24,left=40,right=16,ca=ch-bot-top;
+  let isGrowth=(indicator==='GDP growth (annual %)');
+
+  let vals=counties.map(function(cn){
+    let d=allData.find(function(x){return x.country===cn;});
+    if(!d)return{country:cn,value:null};
+    let s=series(d.data||[],indicator);
+    let f=s.filter(function(x){return x.year>=yr.from&&x.year<=yr.to;});
+    let lat=f.length?f[f.length-1]:s.length?s[s.length-1]:null;
+    return{country:cn,value:lat?lat.value:null};
+  });
+  let nn=vals.filter(function(v){return v.value!=null&&!isNaN(v.value);});
+  let av=nn.map(function(v){return v.value;});
+  if(!av.length){
+    ctx.fillStyle='#64748b';ctx.textAlign='center';ctx.font='13px sans-serif';
+    ctx.fillText('No data available for selected range',cw/2,ch/2);
+    return;
+  }
+  let maxV=Math.max(...av.map(function(v){return Math.abs(v);}),1);
+  let hasNeg=isGrowth&&Math.min(...av)<0;
+  let zl=top+ca;
+  if(hasNeg){zl=top+ca/2;maxV=Math.max(...av.map(function(v){return Math.abs(v);}),1);}
+  let cnt=nn.length,gap=4,avail=cw-left-right;
+  let bw=Math.min(36,(avail-(cnt-1)*gap)/cnt);
+  ctx.strokeStyle='rgba(255,255,255,.06)';ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    let y=top+(ca/4)*i;
+    ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(cw-right,y);ctx.stroke();
+    let tv=hasNeg?maxV-(maxV*2/4)*i:maxV-(maxV/4)*i;
+    ctx.fillStyle='rgba(148,163,184,.4)';ctx.font='9px sans-serif';ctx.textAlign='left';
+    ctx.fillText(tv>=1000?fmtNum(tv):tv.toFixed(tv<1?1:0),2,y+3);
+  }
+  if(hasNeg){
+    ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=1;ctx.setLineDash([4,4]);
+    ctx.beginPath();ctx.moveTo(left,zl);ctx.lineTo(cw-right,zl);ctx.stroke();ctx.setLineDash([]);
+  }
+  let tw=cnt*bw+(cnt-1)*gap;
+  let sx=left+(avail-tw)/2;
+  nn.forEach(function(item,i){
+    let v=item.value;
+    let h=hasNeg?Math.abs(v)*(ca/2)/maxV:Math.abs(v)*ca/maxV;
+    let x=sx+i*(bw+gap),y=v>=0?zl-h:zl;
+    let ci=counties.indexOf(item.country)%COLORS.length;
+    ctx.fillStyle=isGrowth?(v>=0?'rgba(74,222,128,.85)':'rgba(248,113,113,.85)'):COLORS[ci];
+    let rd=Math.min(4,h/2);
+    ctx.beginPath();
+    ctx.moveTo(x+rd,y);ctx.lineTo(x+bw-rd,y);
+    ctx.quadraticCurveTo(x+bw,y,x+bw,y+rd);
+    ctx.lineTo(x+bw,y+h-rd);
+    ctx.quadraticCurveTo(x+bw,y+h,x+bw-rd,y+h);
+    ctx.lineTo(x+rd,y+h);
+    ctx.quadraticCurveTo(x,y+h,x,y+h-rd);
+    ctx.lineTo(x,y+rd);
+    ctx.quadraticCurveTo(x,y,x+rd,y);
+    ctx.closePath();ctx.fill();
+    if(v!=0){
+      let lab=formatter(v);
+      ctx.fillStyle=isGrowth?(v>=0?'#4ade80':'#f87171'):'#e4e4e7';
+      ctx.font='9px sans-serif';ctx.textAlign='center';
+      ctx.fillText(lab,x+bw/2,v>=0?y-4:y+h+12);
+    }
+  });
+  ctx.fillStyle='#64748b';ctx.font='9px sans-serif';ctx.textAlign='center';
+  nn.forEach(function(item,i){
+    ctx.fillText(item.country.substring(0,8),sx+i*(bw+gap)+bw/2,ch-6);
+  });
+}
+
+function closeModal(){
+  let m=$('#modal');
+  m.style.display='none';m.setAttribute('aria-hidden','true');
+  document.body.style.overflow='';
+}
+
+function openModal(country,allData){
+  let m=$('#modal'),mc=$('#modalContent');
+  if(!mc)return;
+  let data=allData.find(function(x){return x.country===country;});
+  let items=data?data.items:[];
+  let gdp=latest(items,'GDP per capita (current US$)');
+  let growth=latest(items,'GDP growth (annual %)');
+  let pop=latest(items,'Population, total');
+  let infl=latest(items,'Inflation, consumer prices (annual %)');
+  let gdpS=series(items,'GDP per capita (current US$)');
+  let growthS=series(items,'GDP growth (annual %)');
+  let gdpVals=gdpS.map(function(x){return x.value;});
+  let growthVals=growthS.map(function(x){return x.value;});
+  let gdpT=trend(gdpVals);
+  let growthT=trend(growthVals);
+
+  mc.innerHTML=
+    '<div class="modal-header"><h2><span>'+flag(country)+'</span>'+country+'</h2><button class="modal-close" onclick="closeModal()" aria-label="Close">&times;</button></div>'+
+    '<div class="modal-body">'+
+    '<div class="modal-metrics">'+
+    '<div class="modal-metric"><div class="lbl">GDP per Capita</div><div class="vl">'+fmtCurr(gdp?gdp.value:null)+'</div><div class="sub" style="font-size:11px;color:var(--text-dim)">'+gdpT.dir+' '+(gdpT.dir!=='flat'?gdpT.pct.toFixed(1)+'%':'')+'</div></div>'+
+    '<div class="modal-metric"><div class="lbl">GDP Growth</div><div class="vl '+(growth&&Number(growth.value)>=0?'green':'red')+'">'+(growth?Number(growth.value).toFixed(1)+'%':'\u2014')+'</div><div class="sub" style="font-size:11px;color:var(--text-dim)">Annual %</div></div>'+
+    '<div class="modal-metric"><div class="lbl">Population</div><div class="vl">'+fmtNum(pop?pop.value:null)+'</div></div>'+
+    '<div class="modal-metric"><div class="lbl">Inflation</div><div class="vl amber">'+(infl?Number(infl.value).toFixed(1)+'%':'\u2014')+'</div><div class="sub" style="font-size:11px;color:var(--text-dim)">Consumer prices</div></div>'+
+    '</div>'+
+    '<div class="modal-trend-chart"><canvas id="modalChart"></canvas></div>'+
+    '<p style="font-size:11px;color:var(--text-dim);margin-top:8px">GDP per capita trend ('+(gdpS.length?gdpS[0].year+'\u2013'+gdpS[gdpS.length-1].year:'N/A')+')</p>'+
+    '</div>';
+
+  m.style.display='flex';m.setAttribute('aria-hidden','false');
+  document.body.style.overflow='hidden';
+  setTimeout(function(){
+    let mc2=$('#modalChart');
+    if(mc2)sparkline(mc2,gdpVals,COLORS[counties.indexOf(country)%COLORS.length]||'#f59e0b');
+  },100);
+}
+
+let countries=[],allData=[],indicators=[];
+let yearRange=loadYR();
+
+async function init(){
+  try{
+    progress(10);
+    let meta=await Promise.all([
+      fetchR(C.apiBase+'/countries'),
+      fetchR(C.apiBase+'/indicators')
+    ]);
+    countries=(meta[0].countries||[]);
+    indicators=((meta[1].indicators||[]).map(function(i){return typeof i==="string"?i:i.name;}));
+    progress(30);
+
+    let dataPromises=countries.map(function(c,i){
+      return fetchR(C.apiBase+'/data?country='+encodeURIComponent(c)+'&year_from='+yearRange.from+'&year_to='+yearRange.to+'&limit=20000')
+        .then(function(d){return{country:c,items:d.data||[]};})
+        .then(function(result){progress(30+((i+1)/countries.length)*50);return result;});
+    });
+    allData=await Promise.all(dataPromises);
+    progress(90);
+    render();
+    progress(100);
+  }catch(e){
+    $('#'+'loading').innerHTML=
+      '<div class="error-state"><div class="error-icon">&#9888;&#65039;</div><h2>Unable to load data</h2><p>Could not connect to the ECOWAS data API.</p><div class="error-detail">'+escapeHtml(e.message)+'</div><button class="retry-btn" onclick="location.reload()">&#x21bb; Retry</button></div>';
+  }
+}
+
+function renderChartSection(title,emoji,canvasId,renderFn,hasLegend){
+  let legendHtml='';
+  if(hasLegend){
+    legendHtml='<div class="chart-legend">';
+    countries.forEach(function(c,i){
+      legendHtml+='<div class="legend-item"><span class="legend-dot" style="background:'+COLORS[i%COLORS.length]+'"></span>'+c+'</div>';
+    });
+    legendHtml+='</div>';
+  }
+  return '<div class="chart-section anim-fade-up"><div class="chart-container"><div class="chart-header"><h3><span>'+emoji+'</span>'+title+'</h3></div><canvas id="'+canvasId+'" height="320"></canvas></div></div>'+legendHtml;
+}
+
+function render(){
+  $('#loading').style.display='none';
+  let ct=$('#content');
+  ct.style.display='block';
+
+  let allGDP=allData.map(function(d){
+    let g=latest(d.items,'GDP per capita (current US$)');
+    return{country:d.country,value:g?Number(g.value):null};
+  }).filter(function(d){return d.value!=null;});
+  let avgGDP=allGDP.reduce(function(s,d){return s+d.value;},0)/allGDP.length;
+  let maxGDP=allGDP.reduce(function(m,d){return d.value>m.value?d:m;},allGDP[0]||{country:'\u2014',value:0});
+
+  let allGrowth=allData.map(function(d){
+    let g=latest(d.items,'GDP growth (annual %)');
+    return{country:d.country,value:g?Number(g.value):null};
+  }).filter(function(d){return d.value!=null;});
+  let avgGrowth=allGrowth.reduce(function(s,d){return s+d.value;},0)/allGrowth.length;
+
+  let totalPop=allData.map(function(d){
+    let p=latest(d.items,'Population, total');
+    return p?Number(p.value):0;
+  }).reduce(function(s,v){return s+v;},0);
+
+  ct.innerHTML=
+    '<div class="header anim-fade"><div class="badge"><span>&#127758;</span> Regional Analytics</div>'+
+    '<h1>ECOWAS Economic Dashboard</h1>'+
+    '<p class="subtitle">Key economic indicators across <strong>'+countries.length+'</strong> West African member states &middot; '+
+    '<strong>'+indicators.length.toLocaleString()+'</strong> indicators &middot; '+yearRange.from+'\u2013'+yearRange.to+'</p><div class="beta-badge" title="In Development"><i class="fas fa-flask"></i> BETA <span class="version">v2.0.1</span></div></div>'+
+
+    '<div class="stats-grid">'+
+    '<div class="stat-card"><div class="label">Total Population</div><div class="value">'+fmtNum(totalPop)+'</div><div class="sub">'+countries.length+' countries</div></div>'+
+    '<div class="stat-card"><div class="label">Avg GDP per Capita</div><div class="value">'+fmtCurr(avgGDP)+'</div><div class="sub">'+maxGDP.country+' highest</div></div>'+
+    '<div class="stat-card"><div class="label">Avg GDP Growth</div><div class="value '+(avgGrowth>=0?'green':'red')+'">'+(avgGrowth>=0?'+':'')+avgGrowth.toFixed(1)+'%</div><div class="sub">Across all member states</div></div>'+
+    '<div class="stat-card"><div class="label">Data Points</div><div class="value">'+indicators.length.toLocaleString()+'</div><div class="sub">Multi-year indicators</div></div>'+
+    '</div>'+
+
+    '<div class="section-title anim-fade"><span>&#127987;</span> Member States <span class="count">'+countries.length+'</span></div>'+
+
+    '<div class="range-selector anim-fade" style="margin-bottom:8px">'+
+    '<label>Year Range:</label>'+
+    '<select id="yearFrom" onchange="onYearChange()">'+yrOptions(yearRange.from,'from')+'</select>'+
+    '<span style="color:var(--text-dim);font-size:12px">to</span>'+
+    '<select id="yearTo" onchange="onYearChange()">'+yrOptions(yearRange.to,'to')+'</select>'+
+    '</div>'+
+
+    '<div class="country-grid anim-stagger" id="countryGrid"></div>'+
+
+    '<div class="section-title anim-fade"><span>&#128202;</span> GDP per Capita Comparison</div>'+
+    renderChartSection('GDP per Capita (current US$)','&#128202;','gdpChart',function(){barChart('gdpChart',countries,allData,'GDP per capita (current US$)',fmtCurr,yearRange);},true)+
+
+    '<div class="section-title anim-fade"><span>&#128200;</span> GDP Growth Rates</div>'+
+    renderChartSection('GDP growth (annual %)','&#128200;','growthChart',function(){barChart('growthChart',countries,allData,'GDP growth (annual %)',function(v){return(v>=0?'+':'')+v.toFixed(1)+'%';},yearRange);},false)+
+
+    '<div class="section-title anim-fade"><span>&#128220;</span> Data Source &amp; Schema Reference</div>'+
+    renderSchemaSection()+
+
+    '<footer>'+
+    '<div class="footer-links"><a href="https://portal.axeldevlab.com" target="_blank" rel="noopener">Portal</a><a href="#" onclick="showToast(\'ECOWAS Dashboard v2.0.0\')">v2.0.0</a></div>'+
+    '<p>Data sourced from World Bank Open Data &middot; Powered by Axel Dev Lab</p>'+
+    '<div class="version">Built with HTML/CSS/JS &middot; FastAPI &middot; PostgreSQL</div>'+
+    '</footer>';
+
+  let grid=$('#countryGrid');
+  countries.forEach(function(c,i){
+    let data=allData.find(function(x){return x.country===c;});
+    let items=data?data.items:[];
+    let gdp=latest(items,'GDP per capita (current US$)');
+    let growth=latest(items,'GDP growth (annual %)');
+    let pop=latest(items,'Population, total');
+    let infl=latest(items,'Inflation, consumer prices (annual %)');
+    let gdpS=series(items,'GDP per capita (current US$)');
+    let gdpVals=gdpS.map(function(x){return x.value;});
+    let growthS=series(items,'GDP growth (annual %)');
+    let growthVals=growthS.map(function(x){return x.value;});
+    let gdpT=trend(gdpVals);
+
+    let trendIcon='';
+    if(gdpT.dir==='up')trendIcon='<span class="trend-indicator trend-up">&#8593; '+gdpT.pct.toFixed(0)+'%</span>';
+    else if(gdpT.dir==='down')trendIcon='<span class="trend-indicator trend-down">&#8595; '+gdpT.pct.toFixed(0)+'%</span>';
+    else trendIcon='<span class="trend-indicator trend-flat">&#8594;</span>';
+
+    grid.innerHTML+=
+      '<div class="country-card" tabindex="0" role="button" onclick="openModal(\''+c.replace(/'/g,"\\'")+'\',allData)" onkeydown="if(event.key===\'Enter\'||event.key===\' \')openModal(\''+c.replace(/'/g,"\\'")+'\',allData)" aria-label="View details for '+c+'">'+
+      '<div class="card-top">'+
+      '<div class="card-left"><span class="flag">'+flag(c)+'</span><div><div class="country-name">'+c+'</div><div class="country-sub">'+fmtCurr(gdp?gdp.value:null)+'</div></div></div>'+
+      '<div class="gdp-badge">'+trendIcon+'</div></div>'+
+      '<div class="metrics">'+
+      '<div class="metric"><span>Growth</span><span class="val '+(growth&&Number(growth.value)>=0?'green':'red')+'">'+(growth?Number(growth.value).toFixed(1)+'%':'\u2014')+'</span></div>'+
+      '<div class="metric"><span>Inflation</span><span class="val amber">'+(infl?Number(infl.value).toFixed(1)+'%':'\u2014')+'</span></div>'+
+      '<div class="metric"><span>Population</span><span class="val">'+(pop?fmtNum(pop.value):'\u2014')+'</span></div>'+
+      '<div class="metric"><span>GDP Trend</span><span class="val">'+gdpT.dir+'</span></div>'+
+      '</div>'+
+      '<div class="sparkline-wrap"><canvas id="spark_'+i+'" data-idx="'+i+'" data-country="'+c.replace(/'/g,"\\'")+'"></canvas></div>'+
+      '</div>';
+  });
+
+  // Render sparklines
+  setTimeout(function(){
+    countries.forEach(function(c,i){
+      let canvas=$('#spark_'+i);
+      if(!canvas)return;
+      let data=allData.find(function(x){return x.country===c;});
+      let gdpS=series(data?data.data:[],'GDP per capita (current US$)');
+      let vals=gdpS.map(function(x){return x.value;});
+      sparkline(canvas,vals,COLORS[i%COLORS.length]);
+    });
+  },150);
+
+  // Render charts after DOM
+  setTimeout(function(){
+    barChart('gdpChart',countries,allData,'GDP per capita (current US$)',fmtCurr,yearRange);
+    barChart('growthChart',countries,allData,'GDP growth (annual %)',function(v){return(v>=0?'+':'')+v.toFixed(1)+'%';},yearRange);
+  },200);
+}
+
+function yrOptions(selected,mode){
+  let start=mode==='from'?2000:2005;
+  let end=mode==='from'?2023:2024;
+  let opts='';
+  for(let y=start;y<=end;y++){
+    opts+='<option value="'+y+'"'+(y===selected?' selected':'')+'>'+y+'</option>';
+  }
+  return opts;
+}
+
+function onYearChange(){
+  let from=parseInt($('#yearFrom').value);
+  let to=parseInt($('#yearTo').value);
+  if(from>=to){toast('Year-to must be greater than year-from');return;}
+  saveYR(from,to);
+  yearRange={from:from,to:to};
+  // Re-fetch data for new range
+  $('#'+'loading').style.display='flex';
+  $('#content').style.display='none';
+  init();
+}
+
+function renderSchemaSection(){
+  return '<div class="schema-section"><div class="schema-container"><h3><span>&#128218;</span> Data Source &amp; Schema</h3>'+
+  '<div class="schema-sub">This dashboard queries <strong>44,000+ economic indicators</strong> from a PostgreSQL database, sourced from the <strong>World Bank Open Data API</strong> and served through the <strong>Axel Dev Portal API</strong>.</div>'+
+  '<div class="schema-sub" style="margin-top:8px"><strong>Architecture:</strong> World Bank Data &rarr; Python ETL Pipeline &rarr; PostgreSQL &rarr; FastAPI &rarr; Frontend</div>'+
+  '<table class="schema-table"><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody>'+
+  '<tr><td>country</td><td>text</td><td>ECOWAS member state name</td></tr>'+
+  '<tr><td>indicator_name</td><td>text</td><td>Full World Bank indicator label</td></tr>'+
+  '<tr><td>year</td><td>integer</td><td>Observation year</td></tr>'+
+  '<tr><td>value</td><td>numeric</td><td>Indicator value (various units)</td></tr>'+
+  '<tr><td>indicator_code</td><td>text</td><td>World Bank indicator code (e.g. NY.GDP.PCAP.CD)</td></tr>'+
+  '<tr><td>iso3_code</td><td>text</td><td>ISO 3166-1 alpha-3 country code</td></tr>'+
+  '</tbody></table></div></div>';
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g,function(m){
+    return {amp:'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]||m;
+  });
+}
+
+// Close modal on overlay click
+$('#modal').addEventListener('click',function(e){
+  if(e.target===this)closeModal();
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape')closeModal();
+});
+
+init();
+})();
+</script>
+</body>
+</html>
